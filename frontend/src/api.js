@@ -1,23 +1,41 @@
-// One place for all calls to your PHP API.
-// ALWAYS use relative paths that start with /api/ so the same code works:
-//   - locally   (Vite forwards /api to XAMPP, see vite.config.js)
-//   - staging   (https://<you>-dev.aws-deployhost.online/api/...)
-//   - production(https://<you>.aws-deployhost.online/api/...)
-// Never hard-code http://localhost/... in your React code.
+const BASE = import.meta.env.VITE_API_BASE ?? '/api';
 
-async function request(path, options = {}) {
-  const res = await fetch(`/api/${path}`, {
+async function call(path, { method = 'GET', body } = {}) {
+  const res = await fetch(`${BASE}/${path}`, {
+    method,
+    credentials: 'same-origin',
     headers: { 'Content-Type': 'application/json' },
-    ...options,
-  })
-  const data = await res.json().catch(() => ({}))
-  if (!res.ok) throw new Error(data.error || `Request failed (${res.status})`)
-  return data
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  let data = null;
+  try { data = await res.json(); } catch { /* non-JSON response */ }
+  if (!res.ok) throw new Error(data?.error || 'Something went wrong. Please try again.');
+  return data;
 }
+
+const qs = (o) => {
+  const p = new URLSearchParams();
+  Object.entries(o).forEach(([k, v]) => { if (v !== '' && v != null) p.set(k, v); });
+  return p.toString();
+};
 
 export const api = {
-  get: (path) => request(path),
-  post: (path, body) => request(path, { method: 'POST', body: JSON.stringify(body) }),
-  put: (path, body) => request(path, { method: 'PUT', body: JSON.stringify(body) }),
-  del: (path) => request(path, { method: 'DELETE' }),
-}
+  me: () => call('auth.php?action=me'),
+  login: (b) => call('auth.php?action=login', { method: 'POST', body: b }),
+  register: (b) => call('auth.php?action=register', { method: 'POST', body: b }),
+  logout: () => call('auth.php?action=logout', { method: 'POST' }),
+
+  companies: (o) => call(`companies.php?${qs(o)}`),
+  saveCompany: (id, b) => call(id ? `companies.php?id=${id}` : 'companies.php', { method: id ? 'PUT' : 'POST', body: b }),
+  deleteCompany: (id) => call(`companies.php?id=${id}`, { method: 'DELETE' }),
+
+  applications: (o) => call(`applications.php?${qs(o)}`),
+  saveApplication: (id, b) => call(id ? `applications.php?id=${id}` : 'applications.php', { method: id ? 'PUT' : 'POST', body: b }),
+  deleteApplication: (id) => call(`applications.php?id=${id}`, { method: 'DELETE' }),
+
+  interviews: (appId) => call(`interviews.php?application_id=${appId}`),
+  saveInterview: (appId, id, b) => call(id ? `interviews.php?id=${id}` : `interviews.php?application_id=${appId}`, { method: id ? 'PUT' : 'POST', body: b }),
+  deleteInterview: (id) => call(`interviews.php?id=${id}`, { method: 'DELETE' }),
+
+  summary: () => call('summary.php'),
+};

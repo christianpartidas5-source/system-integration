@@ -1,0 +1,1634 @@
+{
+  "info": {
+    "name": "AplayLumina API tests",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost/it304-3b-partidas-christian/it304-3b-partidas-christian-dev/api"
+    },
+    {
+      "key": "newAppId",
+      "value": ""
+    },
+    {
+      "key": "newInterviewId",
+      "value": ""
+    },
+    {
+      "key": "newCompanyId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "0. Not logged in",
+      "item": [
+        {
+          "name": "[Login] Log out -> 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Login: expect 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth.php?action=logout",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth.php?action=logout"
+              ]
+            }
+          }
+        },
+        {
+          "name": "[Rule 1 FAIL] Applications without login -> 401",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Rule 1 FAIL: expect 401\", function () { pm.response.to.have.status(401); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/applications.php",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "applications.php"
+              ]
+            }
+          }
+        },
+        {
+          "name": "[Rule 1 FAIL] Summary without login -> 401",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Rule 1 FAIL: expect 401\", function () { pm.response.to.have.status(401); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/summary.php",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "summary.php"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "1. Student (Ana, id 2)",
+      "item": [
+        {
+          "name": "[Login] Log in as student1 -> 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Login: expect 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth.php?action=login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth.php?action=login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"student1@lcc.test\",\n  \"password\": \"student123\"\n}"
+            }
+          }
+        },
+        {
+          "name": "[Rule 10 FAIL] Wrong password -> 401",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Rule 10 FAIL: expect 401\", function () { pm.response.to.have.status(401); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth.php?action=login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth.php?action=login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"student1@lcc.test\",\n  \"password\": \"wrong\"\n}"
+            }
+          }
+        },
+        {
+          "name": "[Login] Log in as student1 again -> 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Login: expect 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth.php?action=login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth.php?action=login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"student1@lcc.test\",\n  \"password\": \"student123\"\n}"
+            }
+          }
+        },
+        {
+          "name": "[Rule 2 PASS] List my applications -> 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Rule 2 PASS: expect 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"only my 3 rows\", function () { pm.expect(pm.response.json().total).to.eql(3); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/applications.php",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "applications.php"
+              ]
+            }
+          }
+        },
+        {
+          "name": "[Rule 11 PASS] Filter my offers -> 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Rule 11 PASS: expect 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"1 offer\", function () { pm.expect(pm.response.json().total).to.eql(1); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/applications.php?status=offer",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "applications.php?status=offer"
+              ]
+            }
+          }
+        },
+        {
+          "name": "[Rule 11 PASS] Search by company name -> 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Rule 11 PASS: expect 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/applications.php?q=Concentrix",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "applications.php?q=Concentrix"
+              ]
+            }
+          }
+        },
+        {
+          "name": "[Rule 12 PASS] SQL injection in search -> 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Rule 12 PASS: expect 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"no rows leaked\", function () { pm.expect(pm.response.json().total).to.eql(0); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/applications.php?q=' OR '1'='1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "applications.php?q=' OR '1'='1"
+              ]
+            }
+          }
+        },
+        {
+          "name": "[Rule 2 PASS] Read my application 1 -> 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Rule 2 PASS: expect 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/applications.php?id=1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "applications.php?id=1"
+              ]
+            }
+          }
+        },
+        {
+          "name": "[Rule 2 FAIL] Read Ben's application 4 -> 404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Rule 2 FAIL: expect 404\", function () { pm.response.to.have.status(404); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/applications.php?id=4",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "applications.php?id=4"
+              ]
+            }
+          }
+        },
+        {
+          "name": "[Rule 2 FAIL] Update Ben's application 4 -> 404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Rule 2 FAIL: expect 404\", function () { pm.response.to.have.status(404); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/applications.php?id=4",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "applications.php?id=4"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"company_id\": 1,\n  \"position\": \"Postman Test Role\",\n  \"status\": \"applied\",\n  \"date_applied\": \"2026-11-29\",\n  \"notes\": \"created in Postman\"\n}"
+            }
+          }
+        },
+        {
+          "name": "[Rule 2 FAIL] Delete Ben's application 4 -> 404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Rule 2 FAIL: expect 404\", function () { pm.response.to.have.status(404); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/applications.php?id=4",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "applications.php?id=4"
+              ]
+            }
+          }
+        },
+        {
+          "name": "[Rule 2 PASS] Create application -> 201",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Rule 2 PASS: expect 201\", function () { pm.response.to.have.status(201); });",
+                  "pm.collectionVariables.set(\"newAppId\", pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/applications.php",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "applications.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"company_id\": 1,\n  \"position\": \"Postman Test Role\",\n  \"status\": \"applied\",\n  \"date_applied\": \"2026-11-29\",\n  \"notes\": \"created in Postman\"\n}"
+            }
+          }
+        },
+        {
+          "name": "[Rule 7 FAIL] Create with invalid status -> 422",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Rule 7 FAIL: expect 422\", function () { pm.response.to.have.status(422); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/applications.php",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "applications.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"company_id\": 1,\n  \"position\": \"Postman Test Role\",\n  \"status\": \"hired\",\n  \"date_applied\": \"2026-11-29\",\n  \"notes\": \"created in Postman\"\n}"
+            }
+          }
+        },
+        {
+          "name": "[Rule 8 FAIL] Create with missing company -> 422",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Rule 8 FAIL: expect 422\", function () { pm.response.to.have.status(422); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/applications.php",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "applications.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"company_id\": 999,\n  \"position\": \"Postman Test Role\",\n  \"status\": \"applied\",\n  \"date_applied\": \"2026-11-29\",\n  \"notes\": \"created in Postman\"\n}"
+            }
+          }
+        },
+        {
+          "name": "[Rule 8 FAIL] Create with bad date -> 422",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Rule 8 FAIL: expect 422\", function () { pm.response.to.have.status(422); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/applications.php",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "applications.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"company_id\": 1,\n  \"position\": \"Postman Test Role\",\n  \"status\": \"applied\",\n  \"date_applied\": \"29/11/2026\",\n  \"notes\": \"created in Postman\"\n}"
+            }
+          }
+        },
+        {
+          "name": "[Rule 2 PASS] Update my new application -> 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Rule 2 PASS: expect 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/applications.php?id={{newAppId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "applications.php?id={{newAppId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"company_id\": 1,\n  \"position\": \"Postman Test Role\",\n  \"status\": \"interview\",\n  \"date_applied\": \"2026-11-29\",\n  \"notes\": \"created in Postman\"\n}"
+            }
+          }
+        },
+        {
+          "name": "[Rule 3 PASS] List interviews of my application 2 -> 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Rule 3 PASS: expect 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/interviews.php?application_id=2",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "interviews.php?application_id=2"
+              ]
+            }
+          }
+        },
+        {
+          "name": "[Rule 3 PASS] Add interview to my application 2 -> 201",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Rule 3 PASS: expect 201\", function () { pm.response.to.have.status(201); });",
+                  "pm.collectionVariables.set(\"newInterviewId\", pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/interviews.php?application_id=2",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "interviews.php?application_id=2"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"interview_date\": \"2026-12-10T10:00\",\n  \"mode\": \"online\",\n  \"location\": \"Zoom\",\n  \"result\": \"pending\",\n  \"notes\": \"test\"\n}"
+            }
+          }
+        },
+        {
+          "name": "[Rule 3 FAIL] Add interview to Ben's application 4 -> 404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Rule 3 FAIL: expect 404\", function () { pm.response.to.have.status(404); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/interviews.php?application_id=4",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "interviews.php?application_id=4"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"interview_date\": \"2026-12-10T10:00\",\n  \"mode\": \"online\",\n  \"location\": \"Zoom\",\n  \"result\": \"pending\",\n  \"notes\": \"test\"\n}"
+            }
+          }
+        },
+        {
+          "name": "[Rule 3 FAIL] Read Ben's interviews -> 404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Rule 3 FAIL: expect 404\", function () { pm.response.to.have.status(404); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/interviews.php?application_id=5",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "interviews.php?application_id=5"
+              ]
+            }
+          }
+        },
+        {
+          "name": "[Rule 9 FAIL] Add interview with bad mode -> 422",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Rule 9 FAIL: expect 422\", function () { pm.response.to.have.status(422); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/interviews.php?application_id=2",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "interviews.php?application_id=2"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"interview_date\": \"2026-12-10T10:00\",\n  \"mode\": \"teleport\",\n  \"location\": \"Zoom\",\n  \"result\": \"pending\",\n  \"notes\": \"test\"\n}"
+            }
+          }
+        },
+        {
+          "name": "[Rule 3 FAIL] Delete Ben's interview 3 -> 404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Rule 3 FAIL: expect 404\", function () { pm.response.to.have.status(404); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/interviews.php?id=3",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "interviews.php?id=3"
+              ]
+            }
+          }
+        },
+        {
+          "name": "[Rule 3 PASS] Delete my new interview -> 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Rule 3 PASS: expect 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/interviews.php?id={{newInterviewId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "interviews.php?id={{newInterviewId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "[Rule 1 FAIL] Student opens officer summary -> 403",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Rule 1 FAIL: expect 403\", function () { pm.response.to.have.status(403); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/summary.php",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "summary.php"
+              ]
+            }
+          }
+        },
+        {
+          "name": "[Rule 5 PASS] List companies -> 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Rule 5 PASS: expect 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/companies.php",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "companies.php"
+              ]
+            }
+          }
+        },
+        {
+          "name": "[Rule 5 PASS] Create company -> 201",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Rule 5 PASS: expect 201\", function () { pm.response.to.have.status(201); });",
+                  "pm.collectionVariables.set(\"newCompanyId\", pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/companies.php",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "companies.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Postman Corp\",\n  \"industry\": \"Testing\",\n  \"location\": \"CDO\",\n  \"contact_email\": \"qa@postman.example\"\n}"
+            }
+          }
+        },
+        {
+          "name": "[Rule 5 PASS] Update company -> 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Rule 5 PASS: expect 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/companies.php?id={{newCompanyId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "companies.php?id={{newCompanyId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Postman Corp 2\",\n  \"industry\": \"Testing\",\n  \"location\": \"CDO\",\n  \"contact_email\": \"qa@postman.example\"\n}"
+            }
+          }
+        },
+        {
+          "name": "[Rule 6 FAIL] Delete company 1 (has applications) -> 409",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Rule 6 FAIL: expect 409\", function () { pm.response.to.have.status(409); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/companies.php?id=1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "companies.php?id=1"
+              ]
+            }
+          }
+        },
+        {
+          "name": "[Rule 6 PASS] Delete my new company (no applications) -> 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Rule 6 PASS: expect 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/companies.php?id={{newCompanyId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "companies.php?id={{newCompanyId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "[Rule 2 PASS] Delete my new application -> 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Rule 2 PASS: expect 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/applications.php?id={{newAppId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "applications.php?id={{newAppId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "[Method FAIL] Unsupported method PATCH on applications -> 405",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Method FAIL: expect 405\", function () { pm.response.to.have.status(405); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/applications.php",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "applications.php"
+              ]
+            }
+          }
+        },
+        {
+          "name": "[Login] Log out -> 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Login: expect 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth.php?action=logout",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth.php?action=logout"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Placement officer",
+      "item": [
+        {
+          "name": "[Login] Log in as placement officer -> 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Login: expect 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth.php?action=login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth.php?action=login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"placement@lcc.test\",\n  \"password\": \"placement123\"\n}"
+            }
+          }
+        },
+        {
+          "name": "[Rule 4 PASS] View summary -> 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Rule 4 PASS: expect 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"no notes in summary\", function () { pm.expect(pm.response.text()).to.not.include(\"notes\"); pm.expect(pm.response.text()).to.not.include(\"Private\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/summary.php",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "summary.php"
+              ]
+            }
+          }
+        },
+        {
+          "name": "[Rule 4 FAIL] Open applications -> 403",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Rule 4 FAIL: expect 403\", function () { pm.response.to.have.status(403); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/applications.php",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "applications.php"
+              ]
+            }
+          }
+        },
+        {
+          "name": "[Rule 4 FAIL] Open interviews -> 403",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Rule 4 FAIL: expect 403\", function () { pm.response.to.have.status(403); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/interviews.php?application_id=2",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "interviews.php?application_id=2"
+              ]
+            }
+          }
+        },
+        {
+          "name": "[Rule 5 PASS] View company list -> 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Rule 5 PASS: expect 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/companies.php",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "companies.php"
+              ]
+            }
+          }
+        },
+        {
+          "name": "[Rule 5 FAIL] Create company -> 403",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Rule 5 FAIL: expect 403\", function () { pm.response.to.have.status(403); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/companies.php",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "companies.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Nope Inc\"\n}"
+            }
+          }
+        },
+        {
+          "name": "[Rule 5 FAIL] Delete company -> 403",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Rule 5 FAIL: expect 403\", function () { pm.response.to.have.status(403); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/companies.php?id=4",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "companies.php?id=4"
+              ]
+            }
+          }
+        },
+        {
+          "name": "[Login] Log out -> 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Login: expect 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth.php?action=logout",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth.php?action=logout"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Registration",
+      "item": [
+        {
+          "name": "[Rule 10 FAIL] Register with existing email -> 409",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Rule 10 FAIL: expect 409\", function () { pm.response.to.have.status(409); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth.php?action=register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth.php?action=register"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Dup\",\n  \"email\": \"student1@lcc.test\",\n  \"program\": \"BSIT\",\n  \"password\": \"password123\"\n}"
+            }
+          }
+        },
+        {
+          "name": "[Rule 10 FAIL] Register with short password -> 422",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Rule 10 FAIL: expect 422\", function () { pm.response.to.have.status(422); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth.php?action=register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth.php?action=register"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Short\",\n  \"email\": \"short@lcc.test\",\n  \"program\": \"BSIT\",\n  \"password\": \"123\"\n}"
+            }
+          }
+        },
+        {
+          "name": "[Rule 10 PASS] Register new student -> 201",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Rule 10 PASS: expect 201\", function () { pm.response.to.have.status(201); });",
+                  "pm.test(\"role is student\", function () { pm.expect(pm.response.json().user.role).to.eql(\"student\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth.php?action=register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth.php?action=register"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"New Student\",\n  \"email\": \"new{{$timestamp}}@lcc.test\",\n  \"program\": \"BSIT\",\n  \"password\": \"password123\"\n}"
+            }
+          }
+        },
+        {
+          "name": "[Login] Log out -> 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Login: expect 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth.php?action=logout",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth.php?action=logout"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
