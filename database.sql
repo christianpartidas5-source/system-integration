@@ -1,9 +1,9 @@
 -- AplayLumina: Job Application Tracker
--- Activity #3. Import in phpMyAdmin (or: mysql -u root < database.sql) with no errors.
--- Sharing a laptop? Change the database name below AND in api/_db.php to your OWN name.
-
-CREATE DATABASE IF NOT EXISTS aplaylumina CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-USE aplaylumina;
+-- Activity #3. Can be imported more than once with no errors.
+-- LOCAL (XAMPP): in phpMyAdmin create an empty database named "aplaylumina" (collation utf8mb4_unicode_ci),
+-- click it, then use Import. Sharing a laptop? Use your own name and set it in api/config.local.php.
+-- SERVER: the import goes into the database DeployHost already created for you, so there is no
+-- CREATE DATABASE / USE line here on purpose.
 
 DROP TABLE IF EXISTS interviews;
 DROP TABLE IF EXISTS applications;

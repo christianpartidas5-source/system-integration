@@ -7,9 +7,15 @@ async function call(path, { method = 'GET', body } = {}) {
     headers: { 'Content-Type': 'application/json' },
     body: body ? JSON.stringify(body) : undefined,
   });
+  // Read the body as text first, so a non-JSON answer (PHP warning, HTML page) is shown instead of hidden.
+  const text = await res.text();
   let data = null;
-  try { data = await res.json(); } catch { /* non-JSON response */ }
-  if (!res.ok) throw new Error(data?.error || 'Something went wrong. Please try again.');
+  try { data = JSON.parse(text); } catch { /* not JSON */ }
+  if (data === null) {
+    const peek = text.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 200);
+    throw new Error(`The server did not return JSON (HTTP ${res.status}): ${peek || 'empty response'}`);
+  }
+  if (!res.ok) throw new Error(data?.error || `Something went wrong (HTTP ${res.status}).`);
   return data;
 }
 

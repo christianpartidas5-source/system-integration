@@ -2,6 +2,12 @@ import { useState } from 'react';
 import { api } from '../api';
 import { Field } from '../ui.jsx';
 
+// Sample data from database.sql (safe to show: the live site holds sample data only)
+const DEMOS = [
+  { label: 'Student', email: 'student1@lcc.test', password: 'student123' },
+  { label: 'Placement officer', email: 'placement@lcc.test', password: 'placement123' },
+];
+
 export default function Auth({ onAuth }) {
   const [mode, setMode] = useState('login');
   const [f, setF] = useState({ name: '', email: '', password: '', program: '' });
@@ -49,6 +55,17 @@ export default function Auth({ onAuth }) {
         <button type="button" className="link" onClick={() => { setMode(mode === 'login' ? 'register' : 'login'); setError(''); }}>
           {mode === 'login' ? 'New student? Create an account' : 'Have an account? Log in'}
         </button>
+        {mode === 'login' && (
+          <div className="demo">
+            <strong>Demo accounts</strong>
+            {DEMOS.map((d) => (
+              <button type="button" className="demo-btn" key={d.email}
+                      onClick={() => { setF({ ...f, email: d.email, password: d.password }); setError(''); }}>
+                {d.label}<span>{d.email} · {d.password}</span>
+              </button>
+            ))}
+          </div>
+        )}
       </form>
     </div>
   );

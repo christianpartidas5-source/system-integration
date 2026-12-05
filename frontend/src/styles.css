@@ -142,3 +142,9 @@ tr:last-child td { border-bottom: 0; }
   .row-meta { align-items: flex-start; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+
+/* demo accounts on the login page */
+.demo { display: grid; gap: 8px; margin-top: 14px; padding-top: 14px; border-top: 1px dashed #cfd4dc; font-size: 14px; }
+.demo-btn { display: flex; justify-content: space-between; gap: 12px; text-align: left; padding: 9px 12px; border: 1px solid #cfd4dc; border-radius: 8px; background: #fff; color: inherit; font: inherit; cursor: pointer; }
+.demo-btn span { color: #6b7280; font-size: 13px; }
+.demo-btn:hover { border-color: #4f46e5; }

@@ -2,10 +2,23 @@
 // HELPER (never called directly): database connection, session, JSON output.
 declare(strict_types=1);
 
-const DB_HOST = 'localhost';
-const DB_NAME = 'aplaylumina';   // use YOUR OWN database name if you share a laptop
-const DB_USER = 'root';
-const DB_PASS = '';
+// Database settings come from ONE of these (first one found):
+//   1. ../../config.php     -> provided on the server (staging / production)
+//   2. api/config.local.php -> your laptop (copy config.local.example.php; git-ignored)
+//   3. XAMPP defaults below (database "aplaylumina", see database.sql)
+function db_settings(): array
+{
+    foreach ([__DIR__ . '/../../config.php', __DIR__ . '/config.local.php'] as $file) {
+        if (is_file($file)) {
+            $c = require $file;
+            if (is_array($c)) {
+                return $c;
+            }
+        }
+    }
+    return ['db_host' => 'localhost', 'db_name' => 'aplaylumina', 'db_user' => 'root', 'db_pass' => ''];
+}
+
 const PER_PAGE = 20;
 
 const STATUSES = ['applied', 'interview', 'offer', 'rejected'];
@@ -30,10 +43,11 @@ function db(): PDO
 {
     static $pdo = null;
     if ($pdo === null) {
+        $c = db_settings();
         $pdo = new PDO(
-            'mysql:host=' . DB_HOST . ';dbname=' . DB_NAME . ';charset=utf8mb4',
-            DB_USER,
-            DB_PASS,
+            "mysql:host={$c['db_host']};dbname={$c['db_name']};charset=utf8mb4",
+            $c['db_user'],
+            $c['db_pass'],
             [
                 PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
                 PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
@@ -44,14 +58,14 @@ function db(): PDO
     return $pdo;
 }
 
-function out($data, int $code = 200): never
+function out($data, int $code = 200): void
 {
     http_response_code($code);
     echo json_encode($data);
     exit;
 }
 
-function fail(string $message, int $code = 400): never
+function fail(string $message, int $code = 400): void
 {
     out(['error' => $message], $code);
 }

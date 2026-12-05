@@ -54,9 +54,12 @@ frontend/           React + Vite app
 ```
 
 ## Setup (XAMPP)
-1. Put the project folder in `C:\xampp\htdocs\`. Start Apache and MySQL.
-2. Import `database.sql` in phpMyAdmin (no errors). Sharing a laptop? Change the database name in `database.sql` and `api/_db.php` to your own.
-3. Frontend (only needed for the React part): in `frontend/` run `npm install` then `npm run dev`. The proxy path in `frontend/vite.config.js` must match your folder under `htdocs`.
+1. Put the project folder (the one that contains `frontend/` and `api/`) in `C:\xampp\htdocs\`. Start Apache and MySQL.
+2. In phpMyAdmin create an empty database `aplaylumina`, open it and import `database.sql`.
+3. Frontend: open a terminal INSIDE the folder that contains `frontend/`, then `cd frontend`, `npm install`, `npm run dev`. The proxy finds your htdocs folder name by itself.
+4. Before a pull request: `npm run build` inside `frontend/` and commit `frontend/dist`.
+
+Demo logins (sample data): `student1@lcc.test` / `student123`, `placement@lcc.test` / `placement123`.
 
 ## Demo logins
 | Account | Email | Password |
