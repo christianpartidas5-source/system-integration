@@ -12,7 +12,7 @@ const urlPath = at >= 0 ? projectDir.slice(at + '/htdocs'.length) : '/' + path.b
 const prefix = urlPath.split('/').map(encodeURIComponent).join('/');
 
 export default defineConfig({
-  base: './',
+base: './',
   plugins: [react()],
   server: {
     proxy: {
